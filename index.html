@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Julia的AI作品集</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cyan: #00d4ff;
+    --pink: #ff006e;
+    --purple: #7c3aed;
+    --green: #00ff88;
+    --bg: #0a0a0f;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  #vanta-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  /* 头像 */
+  .avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .avatar::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(var(--cyan), var(--pink), var(--purple), var(--cyan));
+    z-index: -1;
+    animation: spin 4s linear infinite;
+  }
+  .avatar::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(var(--cyan), var(--pink), var(--purple), var(--cyan));
+    z-index: -2;
+    filter: blur(8px);
+    opacity: 0.6;
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 标题 */
+  .hero-title {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--purple), var(--cyan));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite, glitch 8s infinite;
+    position: relative;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes glitch {
+    0%, 90%, 100% { transform: translate(0); filter: none; }
+    92% { transform: translate(-2px, 1px); filter: hue-rotate(90deg); }
+    94% { transform: translate(2px, -1px); filter: hue-rotate(-90deg); }
+    96% { transform: translate(-1px, 2px); filter: none; }
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-contact a {
+    color: var(--cyan);
+    text-decoration: none;
+    font-size: 0.95rem;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .hero-contact a:hover { opacity: 1; text-shadow: 0 0 12px var(--cyan); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.5;
+    animation: bounce 2s ease infinite;
+    font-size: 0.8rem;
+    color: #fff;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 700;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    opacity: 0.4;
+  }
+
+  /* ── CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    opacity: 0;
+    transform: translateY(20px);
+    backdrop-filter: blur(8px);
+  }
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.25), 0 0 60px rgba(0, 212, 255, 0.1);
+    border-color: rgba(0, 212, 255, 0.4);
+  }
+
+  .card-icon { font-size: 2rem; }
+
+  .card-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.5;
+  }
+
+  .card-arrow {
+    margin-top: auto;
+    font-size: 0.8rem;
+    color: var(--cyan);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover .card-arrow { opacity: 1; }
+
+  /* 游戏卡片颜色变体 */
+  .card.game:hover {
+    box-shadow: 0 0 30px rgba(255, 0, 110, 0.25), 0 0 60px rgba(255, 0, 110, 0.1);
+    border-color: rgba(255, 0, 110, 0.4);
+  }
+  .card.game .card-arrow { color: var(--pink); }
+
+  /* 应用卡片颜色变体 */
+  .card.app:hover {
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.25), 0 0 60px rgba(0, 255, 136, 0.1);
+    border-color: rgba(0, 255, 136, 0.4);
+  }
+  .card.app .card-arrow { color: var(--green); }
+
+  /* ── VIDEO SECTION ── */
+  .video-placeholder {
+    background: var(--card-bg);
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 3rem;
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.95rem;
+    line-height: 2;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .video-placeholder.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .video-placeholder .placeholder-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.8rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .section { padding: 3rem 1rem; }
+  }
+  @media (max-width: 380px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="vanta-bg"></div>
+  <div class="hero-content">
+    <div class="avatar"><img src="head.jpg" alt="Julia"></div>
+    <h1 class="hero-title">Julia的AI作品集</h1>
+    <p class="hero-sub">欢迎和我一起玩AI~~</p>
+    <p class="hero-contact"><a href="mailto:shatongjulia@gmail.com">shatongjulia@gmail.com</a></p>
+  </div>
+  <div class="scroll-hint">
+    <span>向下探索</span>
+    <span>↓</span>
+  </div>
+</section>
+
+<!-- AI 游戏 -->
+<section class="section">
+  <h2 class="section-title">🎮 我的AI游戏</h2>
+  <div class="cards-grid">
+    <a class="card game" href="https://game-crazyeight.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">🃏</div>
+      <div class="card-name">卡牌游戏</div>
+      <div class="card-desc">经典疯八卡牌，AI 陪你对战</div>
+      <div class="card-arrow">立即游玩 →</div>
+    </a>
+    <a class="card game" href="https://game-sum.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">🔢</div>
+      <div class="card-name">数块消除游戏</div>
+      <div class="card-desc">数字消除益智挑战</div>
+      <div class="card-arrow">立即游玩 →</div>
+    </a>
+    <a class="card game" href="https://game-defense.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">🛡️</div>
+      <div class="card-name">新星防御游戏</div>
+      <div class="card-desc">守护星球，抵御入侵</div>
+      <div class="card-arrow">立即游玩 →</div>
+    </a>
+    <a class="card game" href="https://starwar-fighter.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">🚀</div>
+      <div class="card-name">星际先锋游戏</div>
+      <div class="card-desc">星际战场，制霸宇宙</div>
+      <div class="card-arrow">立即游玩 →</div>
+    </a>
+  </div>
+</section>
+
+<!-- AI 应用 -->
+<section class="section" style="padding-top:0">
+  <h2 class="section-title">⚡ 我的AI应用</h2>
+  <div class="cards-grid">
+    <a class="card app" href="https://game-colour.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">🎨</div>
+      <div class="card-name">色彩敏感度测试</div>
+      <div class="card-desc">测测你的色彩感知能力有多强</div>
+      <div class="card-arrow">开始测试 →</div>
+    </a>
+    <a class="card app" href="https://grammar.shatongjulia.tech/" target="_blank" rel="noopener">
+      <div class="card-icon">📚</div>
+      <div class="card-name">语法学习助手</div>
+      <div class="card-desc">AI 驱动的语法练习与讲解</div>
+      <div class="card-arrow">开始学习 →</div>
+    </a>
+  </div>
+</section>
+
+<!-- AI 视频 -->
+<section class="section" style="padding-top:0">
+  <h2 class="section-title">🎬 我的AI视频</h2>
+  <div class="video-placeholder">
+    <div class="placeholder-icon">🎥</div>
+    <div>视频制作中，敬请期待～</div>
+    <div style="font-size:0.8rem;margin-top:0.5rem;opacity:0.5">Coming Soon</div>
+  </div>
+</section>
+
+<footer>
+  © 2025 Julia · Built with AI · shatongjulia@gmail.com
+</footer>
+
+<script>
+  // Vanta.js 飞鸟背景
+  VANTA.BIRDS({
+    el: '#vanta-bg',
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200,
+    minWidth: 200,
+    scale: 1.0,
+    scaleMobile: 1.0,
+    backgroundColor: 0x0a0a0f,
+    color1: 0x00d4ff,
+    color2: 0xff006e,
+    colorMode: 'lerp',
+    birdSize: 1.2,
+    wingSpan: 28,
+    speedLimit: 4,
+    separation: 60,
+    alignment: 50,
+    cohesion: 50,
+    quantity: 3
+  });
+
+  // 滚动淡入动画
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card, .video-placeholder').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
